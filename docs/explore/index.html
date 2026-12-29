@@ -2,7 +2,7 @@
 <html lang="en" data-base="/new-mexico-eats">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qtGLr2viOwndfkXuDltbRxd7+zVEVoLS+I1zEjUK+ak='; style-src 'sha256-QC+YEH48utYGaUuMMJ05P+x/DU+RwlYFlhbG5zBJ6U8='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wNfXZyXqBUpOd3XYh1n1a3+PjcRFuhfWrgTr+PNxIRk='; style-src 'sha256-QC+YEH48utYGaUuMMJ05P+x/DU+RwlYFlhbG5zBJ6U8='; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>New Mexico Restaurant Search: Map, Green Chile &amp; More</title>
 <meta name="description" content="Look up 4,099 New Mexico restaurants by name, town, street or dish, and map 82 hand-checked places from green chile cheeseburgers to burritos.">
@@ -305,7 +305,7 @@
   </section>
   <p id="ex-loading" hidden>Loading the restaurant list…</p>
   <noscript><p>The search needs JavaScript. The guides work without it: <a href="/new-mexico-eats/new-mexico-green-chile-cheeseburgers.html">green chile cheeseburgers</a>, <a href="/new-mexico-eats/new-mexico-breakfast-burritos.html">breakfast burritos</a>, <a href="/new-mexico-eats/new-mexico-culinary-treasures.html">culinary Treasures</a>, <a href="/new-mexico-eats/new-mexico-restaurant-inspections.html">checking an inspection</a>.</p></noscript>
-  <div id="ex-app" hidden data-ver="76dcf10199f6">
+  <div id="ex-app" hidden data-ver="d5a2f5f056c0">
     <div class="ex-controls">
       <div class="ex-guides" role="group" aria-label="Guides"><button type="button" data-g="chileburgers" aria-pressed="false">Green chile cheeseburgers</button><button type="button" data-g="burritos" aria-pressed="false">Breakfast burritos</button><button type="button" data-g="treasures" aria-pressed="false">Culinary Treasures</button><button type="button" data-g="honors" aria-pressed="false">MICHELIN &amp; James Beard</button><button type="button" data-g="oldest" aria-pressed="false">Oldest</button><button type="button" data-g="all" aria-pressed="false">All restaurants</button><button type="button" data-g="saved" aria-pressed="false">Saved</button></div>
       <div class="ex-row1">
@@ -630,8 +630,8 @@
 
   // Albuquerque's posted result is shown in its own words, dated; elsewhere NMED and Bernalillo County publish none (never a grade)
   const inspectionSection = (d, p) => section("Health inspections", Array.isArray(d.ins) && d.ins.length >= 2
-    ? kv("Posted result", d.ins[0]) + kv("Latest inspection", fmtDate(d.ins[1]))
-      + `<p class="ex-fine">The City of Albuquerque's own weekly inspection report: the result posted is the city's sticker (Approved, Conditional Approved, Unsatisfactory or Closed). It's the city's record, not a grade, and an older one may not reflect the place today.</p><p><a href="${ABQ_URL}" rel="noopener" target="_blank">Albuquerque's inspection reports</a></p>`
+    ? kv("Posted result", d.ins[0]) + kv("Latest inspection", fmtDate(d.ins[1])) + kv("Follow-up that day", d.ins[2])
+      + `<p class="ex-fine">The City of Albuquerque's own weekly inspection report${META.through ? `, with inspections through ${esc(fmtDate(META.through))}` : ""}: the result posted is the city's sticker (Approved, Conditional Approved, Unsatisfactory or Closed). It's the city's record, not a grade, and an older one may not reflect the place today.</p><p><a href="${ABQ_URL}" rel="noopener" target="_blank">Albuquerque's inspection reports</a></p>`
     : p.c === "Albuquerque"
       ? `<p class="ex-fine">Albuquerque posts a weekly report of the inspections it made; this place isn't in the reports read so far, so this site shows no result and computes no grade.</p><p><a href="${ABQ_URL}" rel="noopener" target="_blank">Albuquerque's inspection reports</a></p>`
       : `<p class="ex-fine">Outside Albuquerque, NMED (or Bernalillo County) inspects restaurants and publishes no results online, and tribal land is outside state and city inspection, so this site shows none and computes no grade.</p><p><a href="${NMED_URL}" rel="noopener" target="_blank">NMED's Food Safety Program</a></p>`);
@@ -914,7 +914,7 @@
     if (PAGE_VER && typeof d.ver !== "string") throw new Error("core.json from before versioning");
     DV = typeof d.ver === "string" ? d.ver : "";
     GENERATED = d.generated; CAL = d.calibration || {}; SOURCES = d.srcs || []; DETAIL_FILES = d.dfiles || [];
-    META = { permits: d.permits_updated };
+    META = { permits: d.permits_updated, through: d.ins_through };
     const n = d.n, towns = new Map(), C = { ...d.cols };
     for (const [k, pairs] of Object.entries(d.sparse || {})) {   // mostly-empty columns arrive as [[index, value], ...]
       const col = new Array(n).fill(null);

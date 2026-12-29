@@ -50,7 +50,7 @@ BRAND = "New Mexico Eats"
 TAGLINE = "Green chile, burritos & more"
 EMAIL = "nick@eatsranked.com"   # Nick, 2026-10-12: the site's contact address (Cloudflare Email Routing)
 PUBLISHED = "2026-11-06"        # the site's first publication (Article datePublished)
-SITE_REV = "2026-11-19"         # the last change to this generator's own copy or code: bump it when you change the words
+SITE_REV = "2026-12-29"         # the last change to this generator's own copy or code: bump it when you change the words
 POLICY_UPDATED = "2026-11-19"   # privacy policy and terms: bump only when their text changes
 PRIVACY_UPDATED = "2026-11-19"  # the privacy policy alone (11-19: the app is Eats Ranked, with its own policy on the hub)
 # The app. This site is the New Mexico guide on the web. On iPhone and iPad the same guide is inside Eats Ranked, the one app that
@@ -85,7 +85,12 @@ assert DETAIL_SRC, "data/app/detail-*.json are missing"
 def merged(r):
     """One place with its detail fields (phone, website; county records and inspection history where a state has them) put back."""
     out = dict(r)
-    out.update(DETAIL_SRC.get(r["id"]) or {})
+    d = dict(DETAIL_SRC.get(r["id"]) or {})
+    # the detail file's "in" is the inspection history ({"n", "h"}); the core's "in" is the latest result [jurisdiction, result, date]:
+    # keep both (the history once overwrote the latest result, so no result reached the site)
+    if "in" in d:
+        out["in_hist"] = d.pop("in")
+    out.update(d)
     return out
 
 
@@ -191,8 +196,11 @@ class P:
         self.lic = r.get("lic") or []   # county records: [[list, number, type]]
         self.beer = r.get("liq") == 1    # an on-premises alcohol license (none in New Mexico)
         self.area = r.get("ar") or None   # the postal name, where it differs from the town
-        ins = r.get("in") if isinstance(r.get("in"), list) else None   # [jurisdiction, result index, date]: none in New Mexico
+        ins = r.get("in") if isinstance(r.get("in"), list) else None   # [jurisdiction, result index, date]
         self.ins = (RESULTS[ins[1]], ins[2]) if ins and len(ins) >= 3 and 0 <= ins[1] < len(RESULTS) else None
+        # the city's follow-up visit that day, when its result isn't the one the report's heading gives
+        last = ((r.get("in_hist") or {}).get("h") or [None])[0]
+        self.ins_after = RESULTS[last[1]] if self.ins and last and last[0] == self.ins[1] and RESULTS[last[1]] != self.ins[0] else ""
 
     def featured_key(self):
         # the app's "Featured first": honored places, then documented founding year, then name
@@ -212,6 +220,11 @@ class P:
 
 PLACES = [P(r) for r in RECS]
 REST = [p for p in PLACES if not p.venue]
+# Stop the build when a result in data/app/places.json wouldn't reach the site: the detail file's history once overwrote every one of
+# them (see merged()), and the pages said "0 restaurants".
+_lost = [p.name for r, p in zip(D["places"], PLACES) if r.get("in") and not p.venue
+         and (p.ins or ())[:2] != (RESULTS[r["in"][1]], r["in"][2])]
+assert not _lost, f"{len(_lost):,} inspection results in data/app/places.json don't reach the site, see merged(): {', '.join(_lost[:5])}"
 
 GUIDE_TAGS = [("chileburgers", CHILEBURGERS), ("burritos", BURRITOS), ("treasures", TREASURES)]
 L = {k: sorted([p for p in REST if p.in_guide(t)], key=P.featured_key) for k, t in GUIDE_TAGS}
@@ -573,8 +586,7 @@ def place_item(p, anchors=None, show_fn=False, honors=False):
         facts.append(f"<b>Since</b> {e(str(p.founded))}")
     if p.season:
         facts.append(f"<b>Season:</b> {e(p.season)}")
-    if p.ins:   # Albuquerque's posted result, in its words and dated: never a grade
-        facts.append(f"<b>Latest inspection:</b> {e(p.ins[0])}, {e(hdate(p.ins[1]))}")
+    # (no inspection result in a guide list: Albuquerque's posted result is on the place in the web app, in its words and dated)
     kinds = []
     if p.mi:
         kinds.append(('<span class="tag tag-mi">', e(MI[p.mi])))
@@ -1121,7 +1133,7 @@ for i, p in enumerate(WEB):
     if p.site:
         d["w"] = p.site
     if p.ins:   # Albuquerque's posted result and its date, shown on the place only (never in a list or a sort)
-        d["ins"] = list(p.ins) + [list((r.get("in") or {}).get("c") or []) if isinstance(r.get("in"), dict) else []]
+        d["ins"] = [*p.ins, p.ins_after] if p.ins_after else list(p.ins)
     if d:
         shards[dk][str(i)] = d
 assert len(set(ids)) == len(ids), "place ids must be unique (saved places and #p= links use them)"
@@ -1130,7 +1142,8 @@ for f in glob.glob(f"{DOCS}/data/detail*.json"):   # files from an older layout 
 # columns that are mostly empty (hand-checked and honored facts) go as [[index, value], ...] instead of 17,000 nulls
 sparse = {k: [[i, v] for i, v in enumerate(cols.pop(k)) if v is not None]
           for k in list(cols) if sum(v is not None for v in cols[k]) < len(WEB) * 0.05}
-core = {"generated": D["generated"], "permits_updated": PERMITS_UPDATED,
+assert sum("ins" in x for s in shards.values() for x in s.values()) == sum(1 for p in REST if p.ins), "a result is missing from the web app's data"
+core = {"generated": D["generated"], "permits_updated": PERMITS_UPDATED, "ins_through": INS_THROUGH,
         "n": len(WEB), "cities": CITIES, "cuisines": CUISINES, "counties": COUNTIES + ["New Mexico"],
         "brands": D["brands"], "srcs": D["srcs"], "calibration": CAL, "cols": cols, "sparse": sparse,
         "dfiles": [f if dk in shards else None for dk, f in enumerate(DFILES)]}   # null: that county has no extras, so no file
@@ -1301,7 +1314,7 @@ faq = [
     ("Is New Mexico Eats free?", f"Completely: no price, no ads and no account to create. It's a website, so it works in any browser, on any phone or computer. The same guide is in Eats Ranked for iPhone and iPad, {APP_WHEN}."),
     ("Where do the lists come from?", f"Two kinds of source. The green chile cheeseburger, breakfast burrito and Culinary Treasures lists start from New Mexico True's own trails, the state tourism department's, each place matched to an open listing at its address in {CHECKED}; the oldest places carry a dated 2025-26 source. The wider directory of {N_REST:,} restaurants starts from open map listings (Overture Maps), filtered to the kinds that proved reliable where states publish restaurant lists."),
     ("Where can I get a green chile cheeseburger?", f"Our list has {len(CGB_L)} stops on New Mexico True's Green Chile Cheeseburger Trail, from the Owl Bar in San Antonio and Sparky's in Hatch to Albuquerque's Central Avenue and Gallup. In the web search, the list puts the nearest first once you share your location."),
-    ("How do I check a New Mexico restaurant's inspection?", "Albuquerque posts a weekly report of its inspections, and Albuquerque places show the result they've posted (Approved, Conditional Approved, Unsatisfactory or Closed) with its date. NMED and Bernalillo County publish no results online, and tribal land is outside state and city inspection. We compute no grade."),
+    ("How do I check a New Mexico restaurant's inspection?", "Albuquerque posts a weekly report of its inspections, and the places in the reports read so far show the result they've posted (Approved, Conditional Approved, Unsatisfactory or Closed) with its date. NMED and Bernalillo County publish no results online, and tribal land is outside state and city inspection. We compute no grade."),
     ("Does it show which places serve alcohol?", "No. New Mexico's licensee list is a paid records request, so this site doesn't say either way."),
     ("Does it show ratings and reviews?", "Not from us. In the web search, each place links to Apple Maps, which has Apple's current ratings, hours, photos and directions. None of our lists is sorted by anyone's rating."),
     ("Does it need my location?", "No. Location only matters for putting the nearest places first, and the search works fine without it. If you share it, Near me reads your location inside your browser and nowhere else; it never reaches us."),
@@ -1513,6 +1526,7 @@ if noindexed:
 print(f"restaurants {N_REST:,} in {N_TOWNS} towns | official {N_OFFICIAL:,} | hand-checked on a guide {N_HC} | "
       + " | ".join(f"{k} {len(v)}" for k, v in L.items()) + f" | oldest {len(OLD_L)} | honors {len(HON_L)} | serves alcohol (state license) {len(BEER_L):,}")
 print("city pages:", ", ".join(CITY_PAGES), "| no page (listed places):", CITY_SKIPPED)
+print(f"inspection results: {sum(1 for p in REST if p.ins):,} on the site")
 print(f"website blocklist: {len(BLOCKLIST)} entries, {len(BLOCKED_LINKS)} links dropped:", "; ".join(f"{n} {u}" for n, u in BLOCKED_LINKS) or "none")
 for k, (r, g) in SIZES.items():
     print(f"  {k}: {r / 1024:,.0f} KB raw, {g / 1024:,.0f} KB gzip")

@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-19",
+ "generated": "2026-12-29",
  "domain": "https://nickstrom5.github.io/new-mexico-eats",
  "restaurants": 4099,
  "places_incl_hidden": 4262,
@@ -79,12 +79,12 @@
  "noindex_pages": [],
  "web_app_data_bytes": {
   "data/core.json": {
-   "raw": 311709,
-   "gzip": 71679
+   "raw": 311736,
+   "gzip": 71691
   },
   "data/detail-bernalillo-county.json": {
-   "raw": 93031,
-   "gzip": 21531
+   "raw": 93990,
+   "gzip": 21679
   },
   "data/detail-catron-county.json": {
    "raw": 573,
@@ -92,7 +92,7 @@
   },
   "data/detail-chaves-county.json": {
    "raw": 6419,
-   "gzip": 1796
+   "gzip": 1797
   },
   "data/detail-cibola-county.json": {
    "raw": 2503,
@@ -108,19 +108,19 @@
   },
   "data/detail-de-baca-county.json": {
    "raw": 79,
-   "gzip": 85
+   "gzip": 84
   },
   "data/detail-do-a-ana-county.json": {
    "raw": 21102,
-   "gzip": 5325
+   "gzip": 5324
   },
   "data/detail-eddy-county.json": {
    "raw": 6820,
-   "gzip": 1918
+   "gzip": 1919
   },
   "data/detail-grant-county.json": {
    "raw": 2829,
-   "gzip": 987
+   "gzip": 986
   },
   "data/detail-guadalupe-county.json": {
    "raw": 1182,
@@ -128,7 +128,7 @@
   },
   "data/detail-hidalgo-county.json": {
    "raw": 623,
-   "gzip": 293
+   "gzip": 292
   },
   "data/detail-lea-county.json": {
    "raw": 7660,
@@ -136,31 +136,31 @@
   },
   "data/detail-lincoln-county.json": {
    "raw": 3399,
-   "gzip": 1050
+   "gzip": 1051
   },
   "data/detail-los-alamos-county.json": {
    "raw": 1642,
-   "gzip": 660
+   "gzip": 659
   },
   "data/detail-luna-county.json": {
    "raw": 2948,
-   "gzip": 1013
+   "gzip": 1011
   },
   "data/detail-mckinley-county.json": {
    "raw": 6216,
-   "gzip": 1699
+   "gzip": 1700
   },
   "data/detail-mora-county.json": {
    "raw": 226,
-   "gzip": 156
+   "gzip": 157
   },
   "data/detail-otero-county.json": {
    "raw": 5712,
-   "gzip": 1730
+   "gzip": 1732
   },
   "data/detail-quay-county.json": {
    "raw": 1350,
-   "gzip": 585
+   "gzip": 584
   },
   "data/detail-rio-arriba-county.json": {
    "raw": 2641,
@@ -192,7 +192,7 @@
   },
   "data/detail-socorro-county.json": {
    "raw": 1681,
-   "gzip": 601
+   "gzip": 602
   },
   "data/detail-taos-county.json": {
    "raw": 6156,
@@ -204,15 +204,15 @@
   },
   "data/detail-union-county.json": {
    "raw": 447,
-   "gzip": 228
+   "gzip": 227
   },
   "data/detail-valencia-county.json": {
    "raw": 7174,
-   "gzip": 2004
+   "gzip": 2002
   },
   "data/ids.json": {
    "raw": 53315,
-   "gzip": 31245
+   "gzip": 31246
   },
   "data/nm_shapes.json": {
    "raw": 19582,

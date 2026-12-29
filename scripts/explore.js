@@ -290,8 +290,8 @@
 
   // Albuquerque's posted result is shown in its own words, dated; elsewhere NMED and Bernalillo County publish none (never a grade)
   const inspectionSection = (d, p) => section("Health inspections", Array.isArray(d.ins) && d.ins.length >= 2
-    ? kv("Posted result", d.ins[0]) + kv("Latest inspection", fmtDate(d.ins[1]))
-      + `<p class="ex-fine">The City of Albuquerque's own weekly inspection report: the result posted is the city's sticker (Approved, Conditional Approved, Unsatisfactory or Closed). It's the city's record, not a grade, and an older one may not reflect the place today.</p><p><a href="${ABQ_URL}" rel="noopener" target="_blank">Albuquerque's inspection reports</a></p>`
+    ? kv("Posted result", d.ins[0]) + kv("Latest inspection", fmtDate(d.ins[1])) + kv("Follow-up that day", d.ins[2])
+      + `<p class="ex-fine">The City of Albuquerque's own weekly inspection report${META.through ? `, with inspections through ${esc(fmtDate(META.through))}` : ""}: the result posted is the city's sticker (Approved, Conditional Approved, Unsatisfactory or Closed). It's the city's record, not a grade, and an older one may not reflect the place today.</p><p><a href="${ABQ_URL}" rel="noopener" target="_blank">Albuquerque's inspection reports</a></p>`
     : p.c === "Albuquerque"
       ? `<p class="ex-fine">Albuquerque posts a weekly report of the inspections it made; this place isn't in the reports read so far, so this site shows no result and computes no grade.</p><p><a href="${ABQ_URL}" rel="noopener" target="_blank">Albuquerque's inspection reports</a></p>`
       : `<p class="ex-fine">Outside Albuquerque, NMED (or Bernalillo County) inspects restaurants and publishes no results online, and tribal land is outside state and city inspection, so this site shows none and computes no grade.</p><p><a href="${NMED_URL}" rel="noopener" target="_blank">NMED's Food Safety Program</a></p>`);
@@ -574,7 +574,7 @@
     if (PAGE_VER && typeof d.ver !== "string") throw new Error("core.json from before versioning");
     DV = typeof d.ver === "string" ? d.ver : "";
     GENERATED = d.generated; CAL = d.calibration || {}; SOURCES = d.srcs || []; DETAIL_FILES = d.dfiles || [];
-    META = { permits: d.permits_updated };
+    META = { permits: d.permits_updated, through: d.ins_through };
     const n = d.n, towns = new Map(), C = { ...d.cols };
     for (const [k, pairs] of Object.entries(d.sparse || {})) {   // mostly-empty columns arrive as [[index, value], ...]
       const col = new Array(n).fill(null);
